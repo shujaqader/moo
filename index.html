@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#BFE0EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mashal's Hunt">
+<title>Mashal's Birthday Hunt</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Layout: the whole screen is one scene. The sky holds whatever the cow hands over (three words,
+   video and photo tiles, questions); the cow's speech bubble sits just above the cast; the cast
+   stands on the grass; the slide-to-continue control is at the very bottom, under the thumb.
+   One deliberate look, a daytime scene, whatever the phone's light or dark setting. Nothing shows progress. */
+:root {
+  --sky-top: #BFE0EC; --sky-low: #E6F3F4; --grass: #8DB884; --grass-edge: #7DAA75;
+  --ink: #13233B; --surface: #FFFFFF; --muted: #4F6074; --line: #C3CFD6;
+  --film: #F0B400; --film-ink: #1B1605; --stamp: #C73E2B; --ok: #1F7A4D;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Mono", Menlo, Consolas, monospace;
+  --dock: 70px;                                                    /* room kept at the bottom for the slider */
+  --cast: min(34%, 56vw, 258px);                                    /* height of the strip the cast stands in */
+  --horizon: calc(14px + var(--dock) + min(8.2%, 13.4vw, 62px));   /* where the grass meets the sky: a quarter of the way up the cast */
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { height: 100%; background: linear-gradient(var(--sky-top) 50%, var(--grass) 50%); overscroll-behavior: none; }
+html.in-phone { scrollbar-width: none; }
+html.in-phone::-webkit-scrollbar { display: none; }
+body { height: 100%; overflow: hidden; background: var(--sky-top); color: var(--ink); font: 400 17px/1.5 var(--body); }
+p { margin: 0; }
+
+.scene {
+  position: relative; height: 100%; max-width: 460px; margin: 0 auto; overflow: hidden; display: flex; flex-direction: column;
+  padding-block: 10px 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: linear-gradient(to top, var(--grass) 0, var(--grass) calc(var(--horizon) - 2px), var(--grass-edge) calc(var(--horizon) - 2px), var(--grass-edge) var(--horizon), var(--sky-low) var(--horizon), var(--sky-top) 100%);
+}
+
+/* slow clouds, so the whole screen is alive */
+.cloud { position: absolute; left: 0; top: var(--y); width: 96px; height: 28px; border-radius: 14px; background: #fff; opacity: var(--o); pointer-events: none; animation: drift var(--t) linear var(--d) infinite; }
+.cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+.cloud::before { width: 40px; height: 40px; left: 14px; top: -18px; }
+.cloud::after { width: 30px; height: 30px; left: 48px; top: -11px; }
+.k1 { --y: 7%;  --s: 1;    --o: .9;  --t: 80s;  --d: -22s; --rx: 30px; }
+.k2 { --y: 21%; --s: .7;   --o: .75; --t: 115s; --d: -70s; --rx: 250px; }
+.k3 { --y: 37%; --s: 1.25; --o: .6;  --t: 140s; --d: -95s; --rx: 150px; }
+@keyframes drift { from { transform: translateX(-150px) scale(var(--s)); } to { transform: translateX(520px) scale(var(--s)); } }
+
+/* invisible top-left corner: 5 quick taps bring up the organiser controls on the day */
+.secret { position: absolute; z-index: 6; left: 0; top: 0; width: 60px; height: 44px; padding: 0; border: 0; background: transparent; opacity: 0; cursor: default; -webkit-tap-highlight-color: transparent; }
+
+.draft { flex: none; position: relative; z-index: 8; margin-bottom: 8px; font: 500 12px/1.35 var(--mono); color: var(--stamp); background: rgba(255,255,255,.82); border: 1px dashed var(--stamp); padding: 6px 8px; border-radius: 4px; display: flex; gap: 6px; align-items: center; }
+.draft span { flex: 1; min-width: 0; }
+.draft button { width: 34px; height: 30px; flex: none; padding: 0; border: 1px solid var(--stamp); background: transparent; color: var(--stamp); border-radius: 4px; font: 500 16px var(--mono); }
+
+/* ---------- the sky: whatever she has been handed ---------- */
+.sky { position: relative; z-index: 2; flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-block: 4px 12px; scrollbar-width: none; }
+.sky::-webkit-scrollbar { display: none; }
+.sky > :first-child { margin-top: auto; }
+.sky > :last-child { margin-bottom: auto; }
+.sky.top > :first-child { margin-top: 0; }                      /* questions sit at the top, clear of the keyboard */
+.card { background: var(--surface); border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.eyebrow { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.words { background: var(--film); color: var(--film-ink); gap: 4px; }
+.words .eyebrow { color: var(--film-ink); opacity: .78; }
+.words .w3w { font: 500 clamp(19px, 6vw, 24px)/1.25 var(--mono); overflow-wrap: anywhere; }
+.words .w3w b { color: #A52A1A; font-weight: 500; }
+.words a.btn { margin-top: 8px; }
+.code { font: 500 clamp(28px, 9vw, 38px)/1.1 var(--mono); letter-spacing: .06em; overflow-wrap: anywhere; }
+
+/* photos and videos: tiles pinned in the sky, a tap opens them full screen */
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding: 6px 4px; }
+.tile { width: var(--tw, 104px); padding: 6px 6px 7px; background: #fff; color: var(--ink); border: 0; border-radius: 6px; box-shadow: 0 10px 18px -8px rgba(19,35,59,.45), 0 0 0 1.5px rgba(19,35,59,.14); rotate: -2.5deg; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
+.tile:nth-child(even) { rotate: 2.2deg; }
+.tiles.n1 .tile { --tw: min(56%, 200px); }
+.tiles.n2 .tile { --tw: min(44%, 150px); }
+.tile .thumb { position: relative; aspect-ratio: 4 / 3; border-radius: 3px; overflow: hidden; background: var(--ink); display: grid; place-items: center; }
+.tile .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.tile .play { position: absolute; width: 38px; height: 38px; border-radius: 50%; background: var(--film); display: grid; place-items: center; }
+.tile .play::after { content: ""; margin-left: 3px; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent var(--film-ink); }
+.tile .cap { font: 500 10px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; }
+@supports (height: 1cqh) {
+  .sky { container-type: size; }
+  .tiles .tile { width: min(var(--tw, 104px), calc((100cqh - 76px) * 1.3)); }   /* never taller than the sky it sits in */
+}
+.tile.empty { background: rgba(255,255,255,.5); box-shadow: none; outline: 1.5px dashed var(--muted); outline-offset: -1.5px; cursor: default; }
+.tile.empty .thumb { background: transparent; }
+.tile.empty .play { background: transparent; outline: 1.5px dashed var(--muted); }
+.tile.empty .play::after { border-left-color: var(--muted); }
+
+label { font-weight: 600; line-height: 1.3; }
+.ask .row { display: flex; gap: 8px; }
+input[type=text] { flex: 1; min-width: 0; font: 500 17px var(--body); padding: 11px 12px; border-radius: 8px; border: 1.5px solid var(--line); background: #F3F8F9; color: var(--ink); }
+:focus-visible { outline: 3px solid var(--film); outline-offset: 2px; }
+button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16px; border: 0; cursor: pointer; text-align: center; text-decoration: none; display: block; width: 100%; }
+.primary { background: var(--ink); color: #fff; }
+.ask .primary { width: auto; flex: none; }
+.quiet { background: transparent; color: var(--muted); font-weight: 500; font-size: 14px; padding: 2px 0; text-decoration: underline; width: auto; align-self: flex-start; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pick .eyebrow { grid-column: 1 / -1; color: var(--ink); }
+.opt { background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; padding: 12px 8px; font: 600 16px/1.2 var(--body); min-height: 54px; }
+.opt.wrong { border-color: var(--stamp); color: var(--stamp); text-decoration: line-through; animation: shake .3s; }
+.opt.right { background: var(--ok); border-color: var(--ok); color: #fff; }
+.shake { animation: shake .3s; }
+
+/* ---------- the cow's speech bubble, just above the cast ---------- */
+.bubble { flex: none; position: relative; z-index: 3; margin-bottom: 4px; background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; padding: 13px 16px; min-height: 56px; font: 500 19px/1.35 var(--display); cursor: pointer; text-align: left; color: var(--ink); width: 100%; }
+.bubble .ghost { visibility: hidden; }
+.bubble .more { display: block; margin-top: 5px; font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- the cast, edge to edge on the grass ---------- */
+.stage { flex: none; position: relative; z-index: 4; height: var(--cast);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+/* each cast member: the outer box places it and plays its entrance; the picture inside bobs */
+.cast { position: absolute; bottom: 4%; left: var(--x); height: var(--h); visibility: hidden; pointer-events: none; transform-origin: 50% 100%; }
+.cast img { display: block; height: 100%; width: auto; max-width: none; transform-origin: 50% 100%; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+.c-her   { --x: 1.5%;  --h: 87%; z-index: 1; }
+.c-girl  { --x: 18.5%; --h: 48%; z-index: 2; display: none; }
+.c-shuja { --x: 35%;   --h: 92%; z-index: 1; display: none; }
+.c-cow   { left: auto; right: 2%; --h: 55%; z-index: 1; }
+.with-shuja .c-shuja, .with-girl .c-girl { display: block; }
+/* the bubble's tail grows up from whoever is speaking until it meets the bubble */
+.tail { position: absolute; overflow: visible; }
+.tail .fill { fill: var(--surface); }
+.tail .line { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: butt; stroke-linejoin: round; }
+.c-cow .tail { left: 1.4%; width: 55%; bottom: 94%; height: calc(80.5% + 5px); }
+.c-shuja .tail { left: 30.6%; width: 22%; bottom: 98%; height: calc(6.4% + 5px); display: none; }
+.say-shuja .c-shuja .tail { display: block; }
+.say-shuja .c-cow .tail { display: none; }
+.ready .cast { visibility: visible; }
+.ready .cast img { animation: bob 2.8s ease-in-out infinite; }
+.ready .c-girl img { animation-delay: -.9s; }
+.ready .c-shuja img { animation-delay: -1.7s; }
+.ready .c-cow img { animation-delay: -.4s; }
+.ready.talk:not(.say-shuja) .c-cow img { animation: bob 2.8s ease-in-out -.4s infinite, yak .36s ease-in-out infinite; }
+.ready.talk.say-shuja .c-shuja img { animation: bob 2.8s ease-in-out -1.7s infinite, nod .36s ease-in-out infinite; }
+.ready.intro .c-her { animation: inL .9s cubic-bezier(.2,.8,.3,1) both; }
+.ready .tail { animation: appear .3s both; }
+/* the opening: only the cow, as big as the screen allows, with a prompt to touch it.
+   A touch sends the cow to its place on the grass, and the hunt begins. */
+.touch { position: absolute; inset: 0; z-index: 7; width: auto; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.callout { position: absolute; z-index: 6; left: 50%; top: 0; translate: -50% 0; background: var(--surface); border: 2px solid var(--ink); border-radius: 16px; padding: 10px 22px; font: 700 26px/1.2 var(--display); white-space: nowrap; pointer-events: none; animation: nudge 1.3s ease-in-out infinite; }
+.callout::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; margin-left: -7px; background: var(--surface); border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); }
+.scene:not(.cast-ready) .callout { visibility: hidden; }
+.splash .bubble, .splash .sky, .splash .dock, .splash .c-her, .splash .tail { visibility: hidden; }
+.ready.arrive .c-shuja, .ready.girl-arrives .c-girl { animation: pop .7s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+@keyframes yak { 50% { rotate: -3deg; } }
+@keyframes nod { 50% { rotate: -1.5deg; } }
+@keyframes inL { from { transform: translateX(-340%); } }
+@keyframes nudge { 50% { scale: 1.07; } }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+/* ---------- the bottom of the screen: slide to continue ---------- */
+.dock { flex: none; position: relative; z-index: 5; height: var(--dock); display: flex; align-items: flex-end; }
+/* nothing moves on until the thumb is dragged all the way across */
+.slide { position: relative; width: 100%; height: 60px; border-radius: 30px; background: var(--ink); box-shadow: 0 6px 14px -6px rgba(19,35,59,.5); user-select: none; -webkit-user-select: none; overflow: hidden; }
+.slide .lbl { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 20px 0 64px; text-align: center; font: 600 15px/1.2 var(--body); color: #fff; pointer-events: none; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .slide .lbl span { background: linear-gradient(100deg, #fff 42%, var(--film) 50%, #fff 58%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 2.6s linear infinite; }
+}
+.slide .thumb { position: absolute; top: 5px; left: 5px; width: 50px; height: 50px; padding: 0; border-radius: 50%; background: var(--film); color: var(--film-ink); font: 700 22px var(--body); touch-action: none; cursor: grab; display: grid; place-items: center; }
+.slide.back .thumb { transition: transform .25s; }
+.slide.done { background: var(--ok); } .slide.done .lbl { padding: 0 64px 0 20px; }
+
+/* ---------- a photo or video opened full screen ---------- */
+.viewer { position: fixed; inset: 0; z-index: 30; background: rgba(9,16,28,.95); display: flex; flex-direction: column; gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.viewer .shut { align-self: flex-end; width: auto; background: #fff; color: var(--ink); padding: 9px 18px; border-radius: 999px; font-size: 15px; }
+.viewer .box { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; }   /* a video is fitted inside this box */
+.viewer .box.scroll { display: block; overflow: auto; }                                                          /* a tall photo scrolls instead */
+.viewer video { max-width: 100%; max-height: 100%; border-radius: 8px; background: #000; }
+.viewer img { display: block; width: 100%; height: auto; border-radius: 8px; }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.confetti i { position: absolute; top: -14px; width: 8px; height: 12px; border-radius: 2px; animation: fall linear forwards; }
+@media (max-height: 600px) {
+  :root { --cast: min(31%, 56vw); --horizon: calc(14px + var(--dock) + min(7.4%, 13.4vw)); }
+  .bubble { font-size: 17px; padding: 10px 14px; min-height: 48px; }
+  .opt { min-height: 46px; padding: 8px; }
+  .sky { gap: 8px; padding-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ready .cast, .ready .cast img, .ready .cast .tail, .slide .lbl span, .callout { animation: none !important; }
+  .cloud { animation: none; transform: translateX(var(--rx)) scale(var(--s)); }
+}
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+  <i class="cloud k1"></i><i class="cloud k2"></i><i class="cloud k3"></i>
+  <button class="secret" id="secret" type="button" tabindex="-1" aria-hidden="true"></button>
+  <button class="touch" id="touch" type="button" aria-label="Touch the cow to begin" hidden></button>
+  <div class="callout" id="callout" hidden></div>
+  <div class="draft" id="draft" hidden><span id="draftTxt"></span><button type="button" id="reset" aria-label="Start again">↺</button><button type="button" id="prev" aria-label="Previous screen">‹</button><button type="button" id="skip" aria-label="Next screen">›</button></div>
+  <main class="sky" id="body"></main>
+  <button class="bubble" id="bubble" type="button"></button>
+  <div class="stage" id="stage" role="img" aria-label="Mashal and the cow">
+    <div class="cast c-her"><img src="media/cast-mashal.webp" width="211" height="480" alt=""></div>
+    <div class="cast c-girl"><img src="media/cast-girl.webp" width="193" height="300" alt=""></div>
+    <div class="cast c-shuja"><img src="media/cast-shuja.webp" width="311" height="540" alt="">
+      <svg class="tail" viewBox="0 0 60 92" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M6,-3 L36,-3 L36,0 C37,33 42,64 53,90 C30,68 10,35 6,0 Z"/><path class="line" d="M6,0 C10,35 30,68 53,90 C42,64 37,33 36,0"/></svg></div>
+    <div class="cast c-cow"><img src="media/cast-cow.webp" width="291" height="330" alt="">
+      <svg class="tail" viewBox="0 0 60 92" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M6,-3 L36,-3 L36,0 C37,33 42,64 53,90 C30,68 10,35 6,0 Z"/><path class="line" d="M6,0 C10,35 30,68 53,90 C42,64 37,33 36,0"/></svg></div>
+  </div>
+  <div class="dock" id="dock"></div>
+</div>
+<div class="viewer" id="viewer" hidden><button type="button" class="shut" id="shut">Close</button><div class="box" id="viewerBox"></div></div>
+
+<script>
+/* =====================  EDIT HERE  =====================
+   One entry per screen, in order. Fields (all optional except cow):
+     ch      part number, for our own reference only (nothing on screen shows progress)
+     splash  on the opening screen: the prompt shown beside the giant cow before the hunt begins
+     cow     what the bubble says: one string, or a list she taps through. The cow speaks unless who: "shuja"
+     who     "shuja" when Shuja's character says the lines (the bubble's tail moves to him)
+     girl    on the screen where the little girl joins: the line number (counting from 0) at which she appears
+     w3w     "word.word.word" (null = placeholder), place = label shown only while it is a placeholder
+     link    { text, href }
+     photo   image path (null = placeholder), photoLabel = placeholder text, photoCap = caption under the tile
+     code    big text such as an order number
+     videos  list of videos ([] = placeholder): a path, or { src, poster, from }
+     do      { slide: "label" }
+             { ask: "question", answers: [...], hint }      text answer; case, spaces and punctuation are ignored
+             { pick: "question", options: [...], correct }  multiple choice; correct = position, counting from 0
+   Rules: nothing may give away what a place is until she has arrived there (and proved it, where there is a question).
+          Nothing may show how far along she is, or that anything else is coming: no counters, no "first", "next" or "last".
+   ======================================================= */
+const DRAFT = true;   // false on the day: hides the draft bar and the "baba" shortcut
+const TEST_CLIP = { src: "media/test-clip.mp4", poster: "media/test-clip.jpg" };   // test version only: plays in any video slot that is still empty
+const STEPS = [
+  /* Part 1: meet Shuja */
+  { ch: 0, intro: true, splash: "Touch me",   /* before anything else: only the cow, with this prompt */
+    cow: ["Moo! Happy birthday, Mashal!", "I'm in charge today. I give the orders, you follow them.", "Get ready: shoes, coat, phone charged.", "Then go outside. Shuja is waiting for you."],
+    do: { slide: "Slide when you're outside with Shuja" } },
+  { ch: 0, cow: "Prove you're really with Shuja. Ask him for a clue to the password.",
+    /* The answer is a date, kept as a code so it can't be read here. Any way of writing the date works. */
+    do: { ask: "Password", date: true, hashes: [], hint: "Only Shuja can tell you. Ask him nicely." } },
+  /* Shuja introduces her companion. The little girl is not on stage before this; she appears on the second line. */
+  { ch: 0, who: "shuja", girl: 1,
+    cow: ["And I've got someone to accompany you on this journey...", "It's you, just smaller.", "She wants to live her childhood. Take her with you."],
+    do: { slide: "Slide to take her with you" } },
+
+  /* Part 2: Doppio, the camera */
+  { ch: 1, cow: "Your mission, you two: go to Doppio and order a coffee. Any coffee. Then see what happens.",
+    do: { slide: "Slide when you have your coffee" } },
+  { ch: 1, cow: "Sit down with that coffee, Mashal. Somebody has something to say to you.", videos: [],
+    do: { slide: "Slide when you've watched" } },
+  { ch: 1, cow: "Quick check. What did they hand you with your coffee?",
+    do: { pick: "They gave me", options: ["A croissant", "A camera", "A parking ticket", "A cow"], correct: 1 } },
+
+  /* Part 3: first gift, hidden */
+  { ch: 2, cow: "Keep that camera busy today. Now you need a map: download what3words. It gives every 3 metre square on Earth its own three words.",
+    link: { text: "Get what3words on the App Store", href: "https://apps.apple.com/app/what3words/id657878530" },
+    do: { slide: "Slide when you have the app" } },
+  { ch: 2, cow: "Here are three words. Type them into the app and go.", w3w: null, place: "Location A, to be decided",
+    do: { slide: "Slide when you've arrived" } },
+  { ch: 2, cow: "Are you really there? Prove it.",
+    do: { ask: "Question about this place (a sign, a number), to be written", answers: [], hint: "Hint to be written." } },
+  { ch: 2, cow: "Something is hidden right here. This is where to look.", photo: null, photoLabel: "Photo of the hiding spot goes here",
+    do: { slide: "Slide when you've found it" } },
+  { ch: 2, cow: "Open it. What is it?",
+    do: { pick: "I found", options: ["Option A", "The real gift (to be set)", "Option C", "Option D"], correct: 1 } },
+  { ch: 2, cow: "Correct! You've earned a message.", videos: [],
+    do: { slide: "Slide when you've watched" } },
+
+  /* Part 4: second gift, collected from a shop */
+  { ch: 3, cow: "Back in the car. Three new words.", w3w: null, place: "Location B (the shop), to be decided",
+    do: { slide: "Slide when you've arrived" } },
+  { ch: 3, cow: "Prove you're there.",
+    do: { ask: "Question about this place, to be written", answers: [], hint: "Hint to be written." } },
+  { ch: 3, cow: "Go inside. Give them this order number and collect what's waiting for you.", code: "ORDER 0000",
+    do: { slide: "Slide when you've collected it" } },
+  { ch: 3, cow: "And what did they give you?",
+    do: { pick: "I collected", options: ["Option A", "Option B", "The real gift (to be set)", "Option D"], correct: 2 } },
+  { ch: 3, cow: "Right again. Message time.", videos: [],
+    do: { slide: "Slide when you've watched" } },
+
+  /* Part 5: pottery class (revealed only once she is there) */
+  { ch: 4, cow: "Three new words. Tell Shuja to park here.", w3w: null, place: "Parking for the pottery class, to be decided",
+    do: { slide: "Slide when you're parked" } },
+  { ch: 4, cow: "Now walk to these three words.", w3w: null, place: "Pottery class, to be decided",
+    do: { slide: "Slide when you've arrived" } },
+  { ch: 4, cow: "Surprise! You're on the potter's wheel today. Your hands are about to get dirty.", photo: "media/pottery.jpg", photoCap: "Tap to look", videos: [],
+    do: { slide: "Slide when the class is finished" } },
+
+  /* Part 6: art museum */
+  { ch: 5, cow: "Clean hands? Good. Three new words. Tell Shuja to park here.", w3w: null, place: "Parking for the museum, to be decided",
+    do: { slide: "Slide when you're parked" } },
+  { ch: 5, cow: "Now walk to these three words.", w3w: null, place: "Art museum, to be decided",
+    do: { slide: "Slide when you've arrived" } },
+  { ch: 5, cow: "Prove you're at the door.",
+    do: { ask: "Question about the museum, to be written", answers: [], hint: "Hint to be written." } },
+  { ch: 5, cow: "Here's your ticket. Take your time in there.", photo: null, photoLabel: "Museum ticket goes here", videos: [],
+    do: { slide: "Slide when you've finished at the museum" } },
+
+  /* Part 7: restaurant (what kind is revealed only after she proves she is there) */
+  { ch: 6, cow: "Hungry yet? Good. Three new words. Tell Shuja to park here.", w3w: null, place: "Parking for the restaurant, to be decided",
+    do: { slide: "Slide when you're parked" } },
+  { ch: 6, cow: "Now walk to these three words.", w3w: null, place: "Restaurant, to be decided",
+    do: { slide: "Slide when you've arrived" } },
+  { ch: 6, cow: "Prove you're there.",
+    do: { ask: "Question about the restaurant, to be written", answers: [], hint: "Hint to be written." } },
+  { ch: 6, cow: "I know Malaysia is far away, but let's go there now. Eat well, Mashal.", videos: [],
+    do: { slide: "Slide when you've finished eating" } },
+
+  /* Part 8: the cake in the boot */
+  { ch: 7, cow: "Back in the car. Three new words.", w3w: null, place: "Last location, to be decided",
+    do: { slide: "Slide when you've arrived" } },
+  { ch: 7, cow: "Prove you're there.",
+    do: { ask: "Question about this place, to be written", answers: [], hint: "Hint to be written." } },
+  { ch: 7, cow: "Something is hidden here. This is where to look.", photo: null, photoLabel: "Photo of the hiding place (the car boot) goes here",
+    do: { slide: "Slide when you've opened it" } },
+  { ch: 7, end: true, cow: "Happy birthday, Mashal. Now cut the cake, and save me a slice.", videos: [] }
+];
+/* ===================================================== */
+
+if (window.name === "phone") document.documentElement.classList.add("in-phone");   // running inside preview.html
+const KEY = "baba-hunt-v4";
+let i = 0, line = 0, typing = null, spoken = { text: "", more: false }, organiser = DRAFT, taps = [], splashOn = false, splashDone = false;
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Number.isInteger(s.i) && s.i >= 0 && s.i < STEPS.length) i = s.i; } catch (e) {}
+if (DRAFT) { const m = /^#step-(\d+)$/.exec(location.hash); if (m && +m[1] >= 1 && +m[1] <= STEPS.length) i = +m[1] - 1; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ i })); } catch (e) {} };
+if (window.name === "phone" && location.hash === "#restart") {   // preview.html's "Start from the beginning"
+  i = 0; save(); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+}
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const hash = (str) => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let k = 0, ch; k < str.length; k++) { ch = str.charCodeAt(k); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
+/* Any way of writing a date ("1/2/90", "01.02.1990", "1st Feb 1990") becomes DDMMYYYY. */
+function canonDate(v) {
+  const t = String(v).toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g, "$1");
+  const mon = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const word = (t.match(/[a-z]{3,}/g) || []).map((w) => mon.indexOf(w.slice(0, 3))).find((k) => k >= 0);
+  const n = t.match(/\d+/g) || [];
+  let d, m, y;
+  if (word !== undefined && n.length === 2) { d = +n[0]; m = word + 1; y = n[1]; }
+  else if (n.length === 3) { d = +n[0]; m = +n[1]; y = n[2]; }
+  else if (n.length === 1 && [4, 6, 8].includes(n[0].length)) { const s = n[0], k = s.length === 4 ? 1 : 2; d = +s.slice(0, k); m = +s.slice(k, 2 * k); y = s.slice(2 * k); }
+  else return "";
+  if (y.length === 2) y = (+y > 30 ? "19" : "20") + y;
+  return y.length === 4 ? String(d).padStart(2, "0") + String(m).padStart(2, "0") + y : "";
+}
+
+/* ---------- the cast: sticker pictures, shown once they have all loaded ---------- */
+const stage = $("stage");
+const showCast = () => { stage.classList.add("ready"); $("scene").classList.add("cast-ready"); };
+Promise.all([...stage.querySelectorAll("img")].map((im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}))).then(showCast);
+setTimeout(showCast, 2500);   // never keep her waiting on a slow picture
+const GIRL = STEPS.findIndex((x) => "girl" in x);   // the screen where the little girl joins
+function setStage(s) {
+  const girl = i > GIRL || (i === GIRL && line >= STEPS[GIRL].girl);
+  stage.classList.toggle("intro", !!s.intro);
+  stage.classList.toggle("with-shuja", i >= 1);     // Shuja joins once she is outside with him
+  stage.classList.toggle("arrive", i === 1);
+  stage.classList.toggle("with-girl", girl);        // the little girl joins when Shuja introduces her
+  stage.classList.toggle("girl-arrives", i === GIRL && line === STEPS[GIRL].girl);
+  stage.classList.toggle("say-shuja", s.who === "shuja");
+  stage.setAttribute("aria-label", ["Mashal", girl ? "little Mashal" : "", i >= 1 ? "Shuja" : "", "the cow"].filter(Boolean).join(", "));
+}
+
+/* ---------- speech: typed out, with the full height reserved so nothing jumps ---------- */
+function paint(n) {
+  const { text, more } = spoken;
+  $("bubble").innerHTML = `<span>${esc(text.slice(0, n))}</span><span class="ghost">${esc(text.slice(n))}</span>` + (more ? `<span class="more">Tap to continue</span>` : "");
+}
+function stopTyping() { clearInterval(typing); typing = null; stage.classList.remove("talk"); paint(spoken.text.length); }
+function say(text, more) {
+  clearInterval(typing); typing = null; spoken = { text, more };
+  $("bubble").setAttribute("aria-label", text + (more ? ". Tap to continue." : ""));
+  if (reduced) { stopTyping(); return; }
+  let n = 0; paint(0); stage.classList.add("talk");
+  typing = setInterval(() => { n++; if (n >= text.length) stopTyping(); else paint(n); }, 24);
+}
+
+/* ---------- slide to continue ---------- */
+function slider(label, onDone) {
+  const el = document.createElement("div"); el.className = "slide";
+  el.innerHTML = `<div class="lbl"><span>${esc(label)}</span></div><button type="button" class="thumb" aria-label="${esc(label)}. Drag right, or press the right arrow key four times.">→</button>`;
+  const th = el.querySelector(".thumb"), lbl = el.querySelector(".lbl"); let x0 = null, x = 0, done = false;
+  const max = () => el.clientWidth - 60;
+  const set = (v) => { x = Math.max(0, Math.min(max(), v)); th.style.transform = `translateX(${x}px)`; lbl.style.opacity = String(1 - x / max()); };
+  const finish = () => { done = true; set(max()); el.classList.add("done"); lbl.style.opacity = "1"; lbl.textContent = "Done"; th.textContent = "✓"; setTimeout(onDone, 450); };
+  const release = () => { if (done || x0 === null) return; x0 = null; if (x >= max() * .9) finish(); else { el.classList.add("back"); set(0); } };
+  th.addEventListener("pointerdown", (e) => { if (done) return; x0 = e.clientX - x; el.classList.remove("back"); try { th.setPointerCapture(e.pointerId); } catch (err) {} });
+  th.addEventListener("pointermove", (e) => { if (x0 !== null && !done) set(e.clientX - x0); });
+  th.addEventListener("pointerup", release); th.addEventListener("pointercancel", release);
+  th.addEventListener("keydown", (e) => { if (done) return; if (e.key === "ArrowRight") { set(x + max() / 4 + 1); if (x >= max() * .9) finish(); } if (e.key === "ArrowLeft") set(x - max() / 4); });
+  return el;
+}
+
+/* ---------- photos and videos: tiles in the sky that open full screen ---------- */
+function openViewer(kind, src) {
+  $("viewerBox").className = "box" + (kind === "photo" ? " scroll" : "");
+  /* no "playsinline" on purpose: an iPhone then plays the video in its own full-screen player, which also turns sideways */
+  $("viewerBox").innerHTML = kind === "video" ? `<video controls autoplay src="${esc(src)}"></video>` : `<img src="${esc(src)}" alt="">`;
+  $("viewer").hidden = false; $("shut").focus();
+  const v = $("viewerBox").querySelector("video");
+  if (!v) return;
+  const back = () => { if ($("viewerBox").contains(v)) closeViewer(); };
+  v.addEventListener("webkitendfullscreen", back);     // she left the iPhone's player: straight back to the hunt
+  v.addEventListener("ended", () => setTimeout(() => {   // the message has finished: back to the hunt by itself
+    try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    back(); }, 900));
+  const playing = v.play(); if (playing && playing.catch) playing.catch(() => {});
+}
+function closeViewer() { const v = $("viewer").querySelector("video"); if (v) v.pause(); $("viewerBox").innerHTML = ""; $("viewer").hidden = true; }
+$("shut").onclick = closeViewer;
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("viewer").hidden) closeViewer(); });
+function tiles(s) {
+  const items = [];
+  if ("photo" in s) items.push(s.photo ? { kind: "photo", src: s.photo, cap: s.photoCap || "Tap to look" } : { kind: "none", cap: s.photoLabel || "Photo to come" });
+  if (s.videos) {
+    if (!s.videos.length) items.push(DRAFT ? { kind: "video", src: TEST_CLIP.src, poster: TEST_CLIP.poster, cap: "Test clip" } : { kind: "none", video: true, cap: "Video to come" });
+    s.videos.forEach((v, n) => { const o = typeof v === "string" ? { src: v } : v; items.push({ kind: "video", src: o.src, poster: o.poster, cap: o.from ? "From " + o.from : s.videos.length > 1 ? "Message " + "ABCDEF"[n] : "Play message" }); });
+  }
+  if (!items.length) return null;
+  const box = document.createElement("div"); box.className = "tiles n" + Math.min(items.length, 3);
+  for (const it of items) {
+    const t = document.createElement(it.kind === "none" ? "div" : "button");
+    t.className = "tile" + (it.kind === "none" ? " empty" : ""); if (it.kind !== "none") t.type = "button";
+    const pic = it.kind === "photo" ? `<img src="${esc(it.src)}" alt="">` : it.poster ? `<img src="${esc(it.poster)}" alt="">` : "";
+    t.innerHTML = `<span class="thumb">${pic}${it.kind === "video" || it.video ? `<span class="play"></span>` : ""}</span><span class="cap">${esc(it.cap)}</span>`;
+    if (it.kind !== "none") t.onclick = () => openViewer(it.kind, it.src);
+    box.append(t);
+  }
+  return box;
+}
+
+function confetti() {
+  if (reduced) return;
+  const box = document.createElement("div"); box.className = "confetti"; box.setAttribute("aria-hidden", "true");
+  const cols = ["var(--film)", "var(--stamp)", "var(--ok)", "#8E6FC9"];
+  for (let k = 0; k < 28; k++) { const p = document.createElement("i"); p.style.cssText = `left:${(k * 37) % 100}%;background:${cols[k % 4]};animation-delay:${(k % 7) * .18}s;animation-duration:${2.4 + (k % 5) * .35}s`; box.append(p); }
+  document.body.append(box); setTimeout(() => box.remove(), 6500);
+}
+
+/* ---------- the opening: a giant cow that wants to be touched ---------- */
+const scene = $("scene"), cowBox = stage.querySelector(".c-cow");
+function placeSplash() {        // the cow in the middle, as big as the screen allows; the prompt just above its head
+  cowBox.style.transition = "none"; cowBox.style.transform = "";
+  const sc = scene.getBoundingClientRect(), c = cowBox.getBoundingClientRect();
+  const k = Math.min(sc.width * .8 / c.width, sc.height * .5 / c.height);
+  const feet = sc.top + sc.height * .57 + c.height * k / 2;
+  cowBox.style.transform = `translate(${sc.left + sc.width / 2 - (c.left + c.width / 2)}px, ${feet - c.bottom}px) scale(${k})`;
+  $("callout").style.top = Math.max(8, feet - c.height * k - sc.top - 62) + "px";
+}
+function showSplash(text) {
+  splashOn = true; scene.classList.add("splash"); $("callout").textContent = text;
+  $("touch").hidden = $("callout").hidden = false; placeSplash();
+}
+function clearSplash() {        // straight back to the normal scene, with no animation
+  splashOn = false; $("touch").hidden = $("callout").hidden = true;
+  cowBox.style.transition = ""; cowBox.style.transform = ""; scene.classList.remove("splash");
+}
+$("touch").onclick = () => {    // touched: the cow shrinks to its place on the grass, then starts talking
+  if (!splashOn) return;
+  splashOn = false; splashDone = true; $("touch").hidden = $("callout").hidden = true;
+  if (reduced) { clearSplash(); render(); return; }
+  cowBox.style.transition = "transform 1s cubic-bezier(.55,.05,.25,1.12)"; cowBox.style.transform = "";
+  setTimeout(() => { if (splashDone && i === 0) { clearSplash(); render(); } }, 1030);
+};
+addEventListener("resize", () => { if (splashOn) placeSplash(); });
+
+/* ---------- screens ---------- */
+function go(n) { document.querySelectorAll(".confetti").forEach((c) => c.remove()); clearSplash(); i = Math.max(0, Math.min(STEPS.length - 1, n)); line = 0; splashDone = i !== 0; save(); render(); }
+function render() {
+  const s = STEPS[i], at = i, lines = [].concat(s.cow), last = line >= lines.length - 1;
+  $("draft").hidden = !organiser;
+  $("draftTxt").textContent = (DRAFT ? "DRAFT" : "ORGANISER") + ` · screen ${i + 1}/${STEPS.length}` + (DRAFT ? " · “baba” answers any question" : "");
+  if (s.splash && !splashDone) {   // the opening: nothing but the cow until she touches it
+    clearInterval(typing); typing = null; stage.classList.remove("intro", "talk", "with-shuja", "with-girl", "say-shuja");
+    $("body").innerHTML = ""; $("dock").innerHTML = ""; showSplash(s.splash); return;
+  }
+  setStage(s); if (line === 0 && s.end) confetti();
+  say(lines[line], !last);
+  const sky = $("body"), dock = $("dock"); sky.innerHTML = ""; dock.innerHTML = ""; sky.scrollTop = 0;
+  sky.classList.toggle("top", !!(s.do && s.do.ask));
+  if (!last) return;
+  const add = (html) => { const d = document.createElement("div"); d.innerHTML = html; sky.append(d.firstElementChild); };
+  if ("w3w" in s) add(s.w3w
+    ? `<div class="card words"><div class="eyebrow">Go to</div><div class="w3w"><b>///</b>${esc(s.w3w)}</div><a class="btn primary" href="https://what3words.com/${encodeURI(s.w3w)}" target="_blank" rel="noopener">Open in what3words</a></div>`
+    : `<div class="card words"><div class="eyebrow">Go to</div><div class="w3w"><b>///</b>three.words.here</div><div class="eyebrow">${esc(s.place)}</div></div>`);
+  if (s.link) add(`<a class="btn primary" href="${esc(s.link.href)}" target="_blank" rel="noopener">${esc(s.link.text)}</a>`);
+  if (s.code) add(`<div class="card"><div class="eyebrow">Show this at the counter</div><div class="code">${esc(s.code)}</div></div>`);
+  const pinned = tiles(s); if (pinned) sky.append(pinned);
+  const d = s.do; if (!d) return;
+  const next = () => { if (i === at) go(at + 1); };
+  if (d.slide) dock.append(slider(d.slide, next));
+  if (d.ask) {
+    add(`<form class="card ask" id="f"><label for="ans">${esc(d.ask)}</label><div class="row"><input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Your answer"><button class="primary" type="submit">Check</button></div><button class="quiet" type="button" id="hintb">I'm stuck</button></form>`);
+    $("f").onsubmit = (e) => { e.preventDefault();
+      const raw = $("ans").value, a = d.date ? canonDate(raw) : norm(raw);
+      const ok = d.hashes ? d.hashes.includes(hash("baba:" + a)) : (d.answers || []).map(norm).includes(a);
+      if ((ok && a) || (DRAFT && norm(raw) === "baba")) next();
+      else { say("Not quite. Try again.", false); $("f").classList.remove("shake"); void $("f").offsetWidth; $("f").classList.add("shake"); } };
+    $("hintb").onclick = () => say(d.hint, false);
+  }
+  if (d.pick) {
+    add(`<div class="pick"><div class="eyebrow">${esc(d.pick)}</div>${d.options.map((o, n) => `<button type="button" class="opt" data-n="${n}">${esc(o)}</button>`).join("")}</div>`);
+    sky.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
+      if (+b.dataset.n === d.correct) { b.classList.add("right"); sky.querySelectorAll(".opt").forEach((o) => o.disabled = true); say("Correct!", false); setTimeout(next, 800); }
+      else { b.classList.add("wrong"); b.disabled = true; say("Nope! Try again.", false); }
+    });
+  }
+}
+$("bubble").onclick = () => {
+  if (typing) { stopTyping(); return; }
+  if (line < [].concat(STEPS[i].cow).length - 1) { line++; render(); }
+};
+/* Organiser controls (jump between screens): always on in DRAFT; on the day, tap the top-left corner of the screen 5 times quickly. */
+$("secret").onclick = () => { const t = Date.now(); taps = taps.filter((x) => t - x < 2500).concat(t); if (taps.length >= 5) { taps = []; organiser = DRAFT || !organiser; render(); } };
+$("prev").onclick = () => go(i - 1);
+$("skip").onclick = () => go(i + 1);
+let armed = false;
+$("reset").onclick = () => {
+  if (!armed) { armed = true; $("draftTxt").textContent = "Tap ↺ again to start over"; setTimeout(() => { if (armed) { armed = false; render(); } }, 3000); return; }
+  armed = false; go(0);
+};
+render();
+</script>
+<script>if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
