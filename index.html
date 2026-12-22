@@ -145,7 +145,6 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
 .ready .c-cow img { animation-delay: -.4s; }
 .ready.talk:not(.say-shuja) .c-cow img { animation: bob 2.8s ease-in-out -.4s infinite, yak .36s ease-in-out infinite; }
 .ready.talk.say-shuja .c-shuja img { animation: bob 2.8s ease-in-out -1.7s infinite, nod .36s ease-in-out infinite; }
-.ready.intro .c-her { animation: inL .9s cubic-bezier(.2,.8,.3,1) both; }
 .ready .tail { animation: appear .3s both; }
 /* the opening: only the cow, as big as the screen allows, with a prompt to touch it.
    A touch sends the cow to its place on the grass, and the hunt begins. */
@@ -154,9 +153,9 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
 .callout::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; margin-left: -7px; background: var(--surface); border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); }
 .scene:not(.cast-ready) .callout { visibility: hidden; }
 .splash .bubble, .splash .sky, .splash .dock, .splash .c-her, .splash .tail { visibility: hidden; }
-.ready.arrive .c-shuja, .ready.girl-arrives .c-girl { animation: pop .7s cubic-bezier(.3,1.5,.5,1) both; }
-/* a tapped character: it alone fills the screen, as big as the screen allows, standing on the grass with its name underneath.
-   A copy of its picture grows out of its place in the cast; a tap anywhere sends it back. */
+/* a character alone on the screen, as big as the screen allows (the little girl at half that), standing on the grass with its name underneath.
+   Tapped: a copy of its picture grows out of its place in the cast, and a tap anywhere sends it back.
+   Making its entrance (Mashal, Shuja, the little girl): it appears big, holds a moment, then shrinks to its place like the cow at the very start. */
 .spot { position: absolute; inset: 0; z-index: 7; width: auto; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .spot .pic { position: absolute; transform-origin: 0 0; transition: transform .5s cubic-bezier(.2,.85,.25,1); }
 .spot .pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -168,12 +167,13 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
 .bubble, .sky, .dock, .cast { transition: opacity .25s; }
 .spotting:not(.spot-out) .bubble, .spotting:not(.spot-out) .sky, .spotting:not(.spot-out) .dock, .spotting:not(.spot-out) .cast { opacity: 0; }
 .stage .cast.away { visibility: hidden; }               /* the one in the spotlight: its copy is on screen instead */
+.spot.entrance .pic { transition: transform .9s cubic-bezier(.55,.05,.25,1.12); animation: appear .25s both; }
+.spot.entrance .pic img { transform-origin: 50% 100%; animation: arrive .45s cubic-bezier(.3,1.5,.5,1) both; }
 @keyframes bob { 50% { transform: translateY(-3px); } }
 @keyframes yak { 50% { rotate: -3deg; } }
 @keyframes nod { 50% { rotate: -1.5deg; } }
-@keyframes inL { from { transform: translateX(-340%); } }
 @keyframes nudge { 50% { scale: 1.07; } }
-@keyframes pop { from { transform: scale(0); } }
+@keyframes arrive { from { transform: scale(.7); } }
 @keyframes appear { from { opacity: 0; } }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @keyframes sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
@@ -211,6 +211,7 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
 @media (prefers-reduced-motion: reduce) {
   .ready .cast, .ready .cast img, .ready .cast .tail, .slide .lbl span, .callout { animation: none !important; }
   .spot .pic, .spot .plate, .bubble, .sky, .dock, .cast { transition: none !important; }
+  .spot.entrance .pic, .spot.entrance .pic img { animation: none !important; }
   .cloud { animation: none; transform: translateX(var(--rx)) scale(var(--s)); }
 }
 </style>
@@ -258,7 +259,8 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
    ======================================================= */
 const DRAFT = true;   // false on the day: hides the draft bar and the "baba" shortcut
 const TEST_CLIP = { src: "media/test-clip.mp4", poster: "media/test-clip.jpg" };   // test version only: plays in any video slot that is still empty
-const NAMES = { her: "Mashal", girl: "Boo aka Mini Mashal", shuja: "Shuja", cow: "Buck-Moo" };   // written under a character when she taps it and it fills the screen
+const NAMES = { her: "Mashal", girl: "Boo aka Mini Mashal", shuja: "Shuja", cow: "Buck-Moo" };   // written under a character when it has the screen to itself
+const SOLO = { girl: .5 };   // how big a character is then, as a share of the largest that fits the screen (1 unless listed: the little girl stays little)
 const STEPS = [
   /* Part 1: meet Shuja */
   { ch: 0, intro: true, splash: "Touch me",   /* before anything else: only the cow, with this prompt */
@@ -374,17 +376,15 @@ function canonDate(v) {
 
 /* ---------- the cast: sticker pictures, shown once they have all loaded ---------- */
 const stage = $("stage");
-const showCast = () => { stage.classList.add("ready"); $("scene").classList.add("cast-ready"); };
+let castWaiting = null;   // an entrance held back until the pictures have loaded
+const showCast = () => { stage.classList.add("ready"); $("scene").classList.add("cast-ready"); if (castWaiting) { const start = castWaiting; castWaiting = null; start(); } };
 Promise.all([...stage.querySelectorAll("img")].map((im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}))).then(showCast);
 setTimeout(showCast, 2500);   // never keep her waiting on a slow picture
 const GIRL = STEPS.findIndex((x) => "girl" in x);   // the screen where the little girl joins
 function setStage(s) {
   const girl = i > GIRL || (i === GIRL && line >= STEPS[GIRL].girl);
-  stage.classList.toggle("intro", !!s.intro);
   stage.classList.toggle("with-shuja", i >= 1);     // Shuja joins once she is outside with him
-  stage.classList.toggle("arrive", i === 1);
   stage.classList.toggle("with-girl", girl);        // the little girl joins when Shuja introduces her
-  stage.classList.toggle("girl-arrives", i === GIRL && line === STEPS[GIRL].girl);
   stage.classList.toggle("say-shuja", s.who === "shuja");
   stage.setAttribute("aria-label", ["Mashal", girl ? "little Mashal" : "", i >= 1 ? "Shuja" : "", "the cow"].filter(Boolean).join(", "));
 }
@@ -395,6 +395,7 @@ function paint(n) {
   $("bubble").innerHTML = `<span>${esc(text.slice(0, n))}</span><span class="ghost">${esc(text.slice(n))}</span>` + (more ? `<span class="more">Tap to continue</span>` : "");
 }
 function stopTyping() { clearInterval(typing); typing = null; stage.classList.remove("talk"); paint(spoken.text.length); }
+function hush(text) { clearInterval(typing); typing = null; stage.classList.remove("talk"); spoken = { text, more: false }; $("bubble").setAttribute("aria-label", ""); paint(0); }   // the bubble keeps its size but stays silent for now
 function say(text, more) {
   clearInterval(typing); typing = null; spoken = { text, more };
   $("bubble").setAttribute("aria-label", text + (more ? ". Tap to continue." : ""));
@@ -492,43 +493,62 @@ $("touch").onclick = () => {    // touched: the cow shrinks to its place on the 
 };
 addEventListener("resize", () => { if (splashOn) placeSplash(); });
 
-/* ---------- tap a character: it fills the screen with its name underneath; a tap anywhere sends it back ---------- */
+/* ---------- a character alone on the screen, with its name underneath ----------
+   Two ways in: she taps a character (a tap anywhere sends it back), or the character is making its entrance
+   (Mashal, Shuja and the little girl each arrive this way, then shrink to their place by themselves). */
 const spotEl = $("spot"), spotPic = $("spotPic"), spotLo = $("spotLo"), spotHi = $("spotHi");
-let spot = null, spotTimer = null;   // spot = the cast member that has the screen right now
+let spot = null, spotTimer = null, spotThen = null;   // spot = the cast member that has the screen right now; spotThen = what follows its entrance
 const castKey = (box) => /c-(\w+)/.exec(box.className)[1];
 const bigOf = (box) => box.querySelector("img").getAttribute("src").replace(/\.webp$/, "-big.webp");   // the large sticker made by make-cast.py
-function placeSpot() {   // as big as the screen allows, feet on the grass, name underneath; returns the way back to its place in the cast
+function placeSpot() {   // as big as the screen allows (times its share in SOLO), feet on the grass, name underneath; returns the way back to its place in the cast
   const sc = scene.getBoundingClientRect(), o = spot.getBoundingClientRect(), bar = $("draft");
   const top = bar.hidden ? 14 : bar.getBoundingClientRect().bottom - sc.top + 8, feet = $("spotName").offsetTop - 12;
-  const h = Math.max(60, Math.min(feet - top, (sc.width - 32) * o.height / o.width)), w = h * o.width / o.height, x = (sc.width - w) / 2, y = feet - h;
+  const h = Math.max(60, Math.min(feet - top, (sc.width - 32) * o.height / o.width) * (SOLO[castKey(spot)] || 1)), w = h * o.width / o.height, x = (sc.width - w) / 2, y = feet - h;
   spotPic.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
   return `translate(${o.left - sc.left - x}px,${o.top - sc.top - y}px) scale(${o.width / w})`;
 }
-function openSpot(box) {
-  if (spot || splashOn || scene.classList.contains("splash") || !stage.classList.contains("ready")) return;
-  spot = box; const im = box.querySelector("img"), name = NAMES[castKey(box)];
-  $("spotName").textContent = name; spotEl.setAttribute("aria-label", name + ". Tap anywhere to go back.");
+function openSpot(box, then) {   // then = what to do afterwards, given only when this is the character's entrance
+  const entrance = typeof then === "function";
+  if (!entrance && (spot || splashOn || scene.classList.contains("splash") || !stage.classList.contains("ready"))) return;
+  spot = box; spotThen = entrance ? then : null; const im = box.querySelector("img"), name = NAMES[castKey(box)];
+  $("spotName").textContent = name; spotEl.setAttribute("aria-label", name + (entrance ? "" : ". Tap anywhere to go back."));
   spotPic.classList.remove("sharp"); spotLo.src = im.currentSrc || im.src;   // the picture already on screen, at once...
   spotHi.src = bigOf(box);                                                    // ...and the large one as soon as it is ready
   (spotHi.decode ? spotHi.decode() : new Promise((ok, no) => { spotHi.onload = ok; spotHi.onerror = no; })).then(() => { if (spot === box) spotPic.classList.add("sharp"); }, () => {});
-  spotEl.hidden = false; box.classList.add("away");
+  spotEl.classList.toggle("entrance", entrance); spotEl.hidden = false; box.classList.add("away");
   const back = placeSpot();
-  if (!reduced) { spotPic.style.transition = "none"; spotPic.style.transform = back; }   // start exactly where the character stands...
+  if (!entrance && !reduced) { spotPic.style.transition = "none"; spotPic.style.transform = back; }   // tapped: start exactly where the character stands...
   void spotPic.offsetWidth;
-  spotPic.style.transition = ""; spotPic.style.transform = "";                           // ...and grow to full size
+  spotPic.style.transition = ""; spotPic.style.transform = "";                                         // ...and grow to full size (an entrance simply appears big)
   scene.classList.add("spotting");
-  try { spotEl.focus({ preventScroll: true }); } catch (e) {}
+  if (entrance) spotTimer = setTimeout(closeSpot, 2000);                     // an entrance holds for a moment, then goes to its place by itself
+  else try { spotEl.focus({ preventScroll: true }); } catch (e) {}
 }
-function endSpot() {     // everything back as it was, at once
-  clearTimeout(spotTimer); if (!spot) return;
-  const box = spot, keys = document.activeElement === spotEl; spot = null;
-  box.classList.remove("away"); scene.classList.remove("spotting", "spot-out"); spotEl.hidden = true;
-  if (keys) try { box.focus({ preventScroll: true }); } catch (e) {}
+function endSpot(quiet) {     // everything back as it was, at once (quiet: without what was to follow an entrance)
+  clearTimeout(spotTimer); castWaiting = null;
+  const box = spot, then = spotThen, keys = document.activeElement === spotEl; spot = spotThen = null;
+  stage.querySelectorAll(".cast.away").forEach((c) => c.classList.remove("away"));
+  scene.classList.remove("spotting", "spot-out"); spotEl.hidden = true;
+  if (box && keys) try { box.focus({ preventScroll: true }); } catch (e) {}
+  if (then && quiet !== true) then();
 }
 function closeSpot() {   // the character shrinks back to its place while the others return
   if (!spot || scene.classList.contains("spot-out")) return;
+  clearTimeout(spotTimer);
   if (reduced) { endSpot(); return; }
-  scene.classList.add("spot-out"); spotPic.style.transform = placeSpot(); spotTimer = setTimeout(endSpot, 520);
+  scene.classList.add("spot-out"); spotPic.style.transform = placeSpot(); spotTimer = setTimeout(endSpot, spotEl.classList.contains("entrance") ? 930 : 520);
+}
+/* Entrances: Mashal on the first screen, Shuja when she is outside with him, the little girl on Shuja's line about her.
+   Each appears big and alone, as when tapped, then shrinks to its place; only then does the bubble start to speak. */
+let entered = "";        // the screen and line whose newcomer has already made its entrance
+function enter(s, then) {
+  const key = i + "/" + line, who = s.intro && line === 0 ? "her" : i === 1 && line === 0 ? "shuja" : i === GIRL && line === STEPS[GIRL].girl ? "girl" : null;
+  if (!who || entered === key) return false;
+  entered = key; endSpot(true);
+  const box = stage.querySelector(".c-" + who), start = () => openSpot(box, then);
+  box.classList.add("away"); scene.classList.add("spotting");   // nothing else shows while the pictures are still loading
+  if (stage.classList.contains("ready")) start(); else castWaiting = start;
+  return true;
 }
 stage.querySelectorAll(".cast").forEach((box) => {
   box.setAttribute("role", "button"); box.tabIndex = 0; box.setAttribute("aria-label", NAMES[castKey(box)]);
@@ -541,17 +561,18 @@ addEventListener("resize", () => { if (spot && !scene.classList.contains("spot-o
 setTimeout(() => stage.querySelectorAll(".cast").forEach((box) => { new Image().src = bigOf(box); }), 1500);   // fetch the large pictures ahead of the first tap
 
 /* ---------- screens ---------- */
-function go(n) { endSpot(); document.querySelectorAll(".confetti").forEach((c) => c.remove()); clearSplash(); i = Math.max(0, Math.min(STEPS.length - 1, n)); line = 0; splashDone = i !== 0; save(); render(); }
+function go(n) { endSpot(true); entered = ""; document.querySelectorAll(".confetti").forEach((c) => c.remove()); clearSplash(); i = Math.max(0, Math.min(STEPS.length - 1, n)); line = 0; splashDone = i !== 0; save(); render(); }
 function render() {
-  const s = STEPS[i], at = i, lines = [].concat(s.cow), last = line >= lines.length - 1;
+  const s = STEPS[i], at = i, ln = line, lines = [].concat(s.cow), last = line >= lines.length - 1;
   $("draft").hidden = !organiser;
   $("draftTxt").textContent = (DRAFT ? "DRAFT" : "ORGANISER") + ` · screen ${i + 1}/${STEPS.length}` + (DRAFT ? " · “baba” answers any question" : "");
   if (s.splash && !splashDone) {   // the opening: nothing but the cow until she touches it
-    clearInterval(typing); typing = null; stage.classList.remove("intro", "talk", "with-shuja", "with-girl", "say-shuja");
+    clearInterval(typing); typing = null; stage.classList.remove("talk", "with-shuja", "with-girl", "say-shuja");
     $("body").innerHTML = ""; $("dock").innerHTML = ""; showSplash(s.splash); return;
   }
   setStage(s); if (line === 0 && s.end) confetti();
-  say(lines[line], !last);
+  if (enter(s, () => { if (i === at && line === ln) say(lines[ln], !last); })) hush(lines[line]);   // a newcomer makes its entrance first: the bubble waits, and speaks once the newcomer is in its place
+  else say(lines[line], !last);
   const sky = $("body"), dock = $("dock"); sky.innerHTML = ""; dock.innerHTML = ""; sky.scrollTop = 0;
   sky.classList.toggle("top", !!(s.do && s.do.ask));
   if (!last) return;
@@ -583,6 +604,7 @@ function render() {
   }
 }
 $("bubble").onclick = () => {
+  if (spot) return;                       // a character has the screen: the bubble waits
   if (typing) { stopTyping(); return; }
   if (line < [].concat(STEPS[i].cow).length - 1) { line++; render(); }
 };
