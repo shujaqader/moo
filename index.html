@@ -122,16 +122,16 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
 /* ---------- the cast, edge to edge on the grass ---------- */
 .stage { flex: none; position: relative; z-index: 4; height: var(--cast);
   margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
-/* each cast member: the outer box places it and plays its entrance; the picture inside bobs */
-.cast { position: absolute; bottom: 4%; left: var(--x); height: var(--h); visibility: hidden; pointer-events: none; transform-origin: 50% 100%; }
-.cast img { display: block; height: 100%; width: auto; max-width: none; transform-origin: 50% 100%; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+/* each cast member: the outer box places it and plays its entrance; the picture inside bobs. A tap on one sends it full screen (see .spot) */
+.cast { position: absolute; bottom: 4%; left: var(--x); height: var(--h); visibility: hidden; transform-origin: 50% 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cast img { display: block; height: 100%; width: auto; max-width: none; transform-origin: 50% 100%; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .c-her   { --x: 1.5%;  --h: 87%; z-index: 1; }
 .c-girl  { --x: 18.5%; --h: 48%; z-index: 2; display: none; }
 .c-shuja { --x: 35%;   --h: 92%; z-index: 1; display: none; }
 .c-cow   { left: auto; right: 2%; --h: 55%; z-index: 1; }
 .with-shuja .c-shuja, .with-girl .c-girl { display: block; }
 /* the bubble's tail grows up from whoever is speaking until it meets the bubble */
-.tail { position: absolute; overflow: visible; }
+.tail { position: absolute; overflow: visible; pointer-events: none; }
 .tail .fill { fill: var(--surface); }
 .tail .line { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: butt; stroke-linejoin: round; }
 .c-cow .tail { left: 1.4%; width: 55%; bottom: 94%; height: calc(80.5% + 5px); }
@@ -155,6 +155,19 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
 .scene:not(.cast-ready) .callout { visibility: hidden; }
 .splash .bubble, .splash .sky, .splash .dock, .splash .c-her, .splash .tail { visibility: hidden; }
 .ready.arrive .c-shuja, .ready.girl-arrives .c-girl { animation: pop .7s cubic-bezier(.3,1.5,.5,1) both; }
+/* a tapped character: it alone fills the screen, as big as the screen allows, standing on the grass with its name underneath.
+   A copy of its picture grows out of its place in the cast; a tap anywhere sends it back. */
+.spot { position: absolute; inset: 0; z-index: 7; width: auto; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.spot .pic { position: absolute; transform-origin: 0 0; transition: transform .5s cubic-bezier(.2,.85,.25,1); }
+.spot .pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.spot .pic .hi { opacity: 0; }                          /* the large picture takes over from the small one once it has loaded */
+.spot .pic.sharp .hi { opacity: 1; }
+.spot .pic.sharp .lo { visibility: hidden; }
+.spot .plate { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: 16px; padding: 10px 22px; font: 700 clamp(21px, 6.6vw, 26px)/1.2 var(--display); text-align: center; text-wrap: balance; opacity: 0; transition: opacity .2s; }
+.spotting:not(.spot-out) .spot .plate { opacity: 1; transition-delay: .25s; }
+.bubble, .sky, .dock, .cast { transition: opacity .25s; }
+.spotting:not(.spot-out) .bubble, .spotting:not(.spot-out) .sky, .spotting:not(.spot-out) .dock, .spotting:not(.spot-out) .cast { opacity: 0; }
+.stage .cast.away { visibility: hidden; }               /* the one in the spotlight: its copy is on screen instead */
 @keyframes bob { 50% { transform: translateY(-3px); } }
 @keyframes yak { 50% { rotate: -3deg; } }
 @keyframes nod { 50% { rotate: -1.5deg; } }
@@ -197,6 +210,7 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
 }
 @media (prefers-reduced-motion: reduce) {
   .ready .cast, .ready .cast img, .ready .cast .tail, .slide .lbl span, .callout { animation: none !important; }
+  .spot .pic, .spot .plate, .bubble, .sky, .dock, .cast { transition: none !important; }
   .cloud { animation: none; transform: translateX(var(--rx)) scale(var(--s)); }
 }
 </style>
@@ -207,10 +221,11 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
   <button class="secret" id="secret" type="button" tabindex="-1" aria-hidden="true"></button>
   <button class="touch" id="touch" type="button" aria-label="Touch the cow to begin" hidden></button>
   <div class="callout" id="callout" hidden></div>
+  <button class="spot" id="spot" type="button" hidden><span class="pic" id="spotPic"><img class="lo" id="spotLo" alt=""><img class="hi" id="spotHi" alt=""></span><span class="plate" id="spotName"></span></button>
   <div class="draft" id="draft" hidden><span id="draftTxt"></span><button type="button" id="reset" aria-label="Start again">↺</button><button type="button" id="prev" aria-label="Previous screen">‹</button><button type="button" id="skip" aria-label="Next screen">›</button></div>
   <main class="sky" id="body"></main>
   <button class="bubble" id="bubble" type="button"></button>
-  <div class="stage" id="stage" role="img" aria-label="Mashal and the cow">
+  <div class="stage" id="stage" role="group" aria-label="Mashal and the cow">
     <div class="cast c-her"><img src="media/cast-mashal.webp" width="211" height="480" alt=""></div>
     <div class="cast c-girl"><img src="media/cast-girl.webp" width="193" height="300" alt=""></div>
     <div class="cast c-shuja"><img src="media/cast-shuja.webp" width="311" height="540" alt="">
@@ -243,6 +258,7 @@ button, a.btn { font: 600 17px var(--body); border-radius: 8px; padding: 12px 16
    ======================================================= */
 const DRAFT = true;   // false on the day: hides the draft bar and the "baba" shortcut
 const TEST_CLIP = { src: "media/test-clip.mp4", poster: "media/test-clip.jpg" };   // test version only: plays in any video slot that is still empty
+const NAMES = { her: "Mashal", girl: "Boo aka Mini Mashal", shuja: "Shuja", cow: "Buck-Moo" };   // written under a character when she taps it and it fills the screen
 const STEPS = [
   /* Part 1: meet Shuja */
   { ch: 0, intro: true, splash: "Touch me",   /* before anything else: only the cow, with this prompt */
@@ -482,8 +498,56 @@ $("touch").onclick = () => {    // touched: the cow shrinks to its place on the 
 };
 addEventListener("resize", () => { if (splashOn) placeSplash(); });
 
+/* ---------- tap a character: it fills the screen with its name underneath; a tap anywhere sends it back ---------- */
+const spotEl = $("spot"), spotPic = $("spotPic"), spotLo = $("spotLo"), spotHi = $("spotHi");
+let spot = null, spotTimer = null;   // spot = the cast member that has the screen right now
+const castKey = (box) => /c-(\w+)/.exec(box.className)[1];
+const bigOf = (box) => box.querySelector("img").getAttribute("src").replace(/\.webp$/, "-big.webp");   // the large sticker made by make-cast.py
+function placeSpot() {   // as big as the screen allows, feet on the grass, name underneath; returns the way back to its place in the cast
+  const sc = scene.getBoundingClientRect(), o = spot.getBoundingClientRect(), bar = $("draft");
+  const top = bar.hidden ? 14 : bar.getBoundingClientRect().bottom - sc.top + 8, feet = $("spotName").offsetTop - 12;
+  const h = Math.max(60, Math.min(feet - top, (sc.width - 32) * o.height / o.width)), w = h * o.width / o.height, x = (sc.width - w) / 2, y = feet - h;
+  spotPic.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  return `translate(${o.left - sc.left - x}px,${o.top - sc.top - y}px) scale(${o.width / w})`;
+}
+function openSpot(box) {
+  if (spot || splashOn || scene.classList.contains("splash") || !stage.classList.contains("ready")) return;
+  spot = box; const im = box.querySelector("img"), name = NAMES[castKey(box)];
+  $("spotName").textContent = name; spotEl.setAttribute("aria-label", name + ". Tap anywhere to go back.");
+  spotPic.classList.remove("sharp"); spotLo.src = im.currentSrc || im.src;   // the picture already on screen, at once...
+  spotHi.src = bigOf(box);                                                    // ...and the large one as soon as it is ready
+  (spotHi.decode ? spotHi.decode() : new Promise((ok, no) => { spotHi.onload = ok; spotHi.onerror = no; })).then(() => { if (spot === box) spotPic.classList.add("sharp"); }, () => {});
+  spotEl.hidden = false; box.classList.add("away");
+  const back = placeSpot();
+  if (!reduced) { spotPic.style.transition = "none"; spotPic.style.transform = back; }   // start exactly where the character stands...
+  void spotPic.offsetWidth;
+  spotPic.style.transition = ""; spotPic.style.transform = "";                           // ...and grow to full size
+  scene.classList.add("spotting");
+  try { spotEl.focus({ preventScroll: true }); } catch (e) {}
+}
+function endSpot() {     // everything back as it was, at once
+  clearTimeout(spotTimer); if (!spot) return;
+  const box = spot, keys = document.activeElement === spotEl; spot = null;
+  box.classList.remove("away"); scene.classList.remove("spotting", "spot-out"); spotEl.hidden = true;
+  if (keys) try { box.focus({ preventScroll: true }); } catch (e) {}
+}
+function closeSpot() {   // the character shrinks back to its place while the others return
+  if (!spot || scene.classList.contains("spot-out")) return;
+  if (reduced) { endSpot(); return; }
+  scene.classList.add("spot-out"); spotPic.style.transform = placeSpot(); spotTimer = setTimeout(endSpot, 520);
+}
+stage.querySelectorAll(".cast").forEach((box) => {
+  box.setAttribute("role", "button"); box.tabIndex = 0; box.setAttribute("aria-label", NAMES[castKey(box)]);
+  box.addEventListener("click", () => openSpot(box));
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSpot(box); } });
+});
+spotEl.onclick = closeSpot;
+addEventListener("keydown", (e) => { if (e.key === "Escape" && spot) closeSpot(); });
+addEventListener("resize", () => { if (spot && !scene.classList.contains("spot-out")) placeSpot(); });
+setTimeout(() => stage.querySelectorAll(".cast").forEach((box) => { new Image().src = bigOf(box); }), 1500);   // fetch the large pictures ahead of the first tap
+
 /* ---------- screens ---------- */
-function go(n) { document.querySelectorAll(".confetti").forEach((c) => c.remove()); clearSplash(); i = Math.max(0, Math.min(STEPS.length - 1, n)); line = 0; splashDone = i !== 0; save(); render(); }
+function go(n) { endSpot(); document.querySelectorAll(".confetti").forEach((c) => c.remove()); clearSplash(); i = Math.max(0, Math.min(STEPS.length - 1, n)); line = 0; splashDone = i !== 0; save(); render(); }
 function render() {
   const s = STEPS[i], at = i, lines = [].concat(s.cow), last = line >= lines.length - 1;
   $("draft").hidden = !organiser;
