@@ -1,7 +1,7 @@
 /* Network first, saved copy as the fallback: online she always gets the newest page;
    in a dead spot the page, fonts, icons and photos still open. Videos always come from the network. */
-const VERSION = "hunt-90dda3c72f";
-const SHELL = ["./", "fonts/bricolage-grotesque-744f1255.woff2", "fonts/dm-mono-61f4626a.woff2", "fonts/dm-mono-fa92f840.woff2", "fonts/fonts.css", "fonts/instrument-sans-11aa495c.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "manifest.webmanifest", "media/cast-cow.webp", "media/cast-girl.webp", "media/cast-mashal.webp", "media/cast-shuja.webp", "media/pottery.jpg", "media/test-clip.jpg"];
+const VERSION = "hunt-a031490a57";
+const SHELL = ["./", "fonts/bricolage-grotesque-744f1255.woff2", "fonts/dm-mono-61f4626a.woff2", "fonts/dm-mono-fa92f840.woff2", "fonts/fonts.css", "fonts/instrument-sans-11aa495c.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "manifest.webmanifest", "media/cast-cow.webp", "media/cast-girl.webp", "media/cast-mashal.webp", "media/cast-shuja.webp", "media/cinema-ticket.png", "media/pottery.jpg", "media/test-clip.jpg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

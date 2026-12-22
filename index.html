@@ -299,25 +299,23 @@ const STEPS = [
   { ch: 4, cow: "Surprise! You're on the potter's wheel today. Your hands are about to get dirty.", photo: "media/pottery.jpg", photoCap: "Tap to look", videos: [],
     do: { slide: "Slide when the class is finished" } },
 
-  /* Part 6: art museum */
-  { ch: 5, cow: "Clean hands? Good. Three new words. Tell Shuja to park here.", w3w: null, place: "Parking for the museum, to be decided",
+  /* Part 6: restaurant (what kind is revealed only after she proves she is there) */
+  { ch: 5, cow: "Clean hands? Hungry? Good. Three new words. Tell Shuja to park here.", w3w: null, place: "Parking for the restaurant, to be decided",
     do: { slide: "Slide when you're parked" } },
-  { ch: 5, cow: "Now walk to these three words.", w3w: null, place: "Art museum, to be decided",
+  { ch: 5, cow: "Now walk to these three words.", w3w: null, place: "Restaurant, to be decided",
     do: { slide: "Slide when you've arrived" } },
-  { ch: 5, cow: "Prove you're at the door.",
-    do: { ask: "Question about the museum, to be written", answers: [], hint: "Hint to be written." } },
-  { ch: 5, cow: "Here's your ticket. Take your time in there.", photo: null, photoLabel: "Museum ticket goes here", videos: [],
-    do: { slide: "Slide when you've finished at the museum" } },
-
-  /* Part 7: restaurant (what kind is revealed only after she proves she is there) */
-  { ch: 6, cow: "Hungry yet? Good. Three new words. Tell Shuja to park here.", w3w: null, place: "Parking for the restaurant, to be decided",
-    do: { slide: "Slide when you're parked" } },
-  { ch: 6, cow: "Now walk to these three words.", w3w: null, place: "Restaurant, to be decided",
-    do: { slide: "Slide when you've arrived" } },
-  { ch: 6, cow: "Prove you're there.",
+  { ch: 5, cow: "Prove you're there.",
     do: { ask: "Question about the restaurant, to be written", answers: [], hint: "Hint to be written." } },
-  { ch: 6, cow: "I know Malaysia is far away, but let's go there now. Eat well, Mashal.", videos: [],
+  { ch: 5, cow: "I know Malaysia is far away, but let's go there now. Eat well, Mashal.", videos: [],
     do: { slide: "Slide when you've finished eating" } },
+
+  /* Part 7: cinema (revealed only once she is there). The ticket picture is shown without its QR code on purpose. */
+  { ch: 6, cow: "Full? Good. Three new words. Tell Shuja to park here.", w3w: null, place: "Parking for the cinema, to be decided",
+    do: { slide: "Slide when you're parked" } },
+  { ch: 6, cow: "Now walk to these three words.", w3w: null, place: "Cinema, to be decided",
+    do: { slide: "Slide when you've arrived" } },
+  { ch: 6, cow: "Surprise! It's film night. Here's your ticket. Phone on silent, even for me.", photo: "media/cinema-ticket.png", photoCap: "Your ticket", videos: [],
+    do: { slide: "Slide when the film is over" } },
 
   /* Part 8: the cake in the boot */
   { ch: 7, cow: "Back in the car. Three new words.", w3w: null, place: "Last location, to be decided",
@@ -331,7 +329,7 @@ const STEPS = [
 /* ===================================================== */
 
 if (window.name === "phone") document.documentElement.classList.add("in-phone");   // running inside preview.html
-const KEY = "baba-hunt-v4";
+const KEY = "baba-hunt-v5";   // bump whenever screens are added, removed or reordered, so no phone resumes on the wrong screen
 let i = 0, line = 0, typing = null, spoken = { text: "", more: false }, organiser = DRAFT, taps = [], splashOn = false, splashDone = false;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Number.isInteger(s.i) && s.i >= 0 && s.i < STEPS.length) i = s.i; } catch (e) {}
 if (DRAFT) { const m = /^#step-(\d+)$/.exec(location.hash); if (m && +m[1] >= 1 && +m[1] <= STEPS.length) i = +m[1] - 1; }
