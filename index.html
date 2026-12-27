@@ -277,7 +277,7 @@ const STEPS = [
   /* Part 2: Doppio, the camera */
   { ch: 1, cow: "Your mission, you two: go to Doppio and order a coffee. Any coffee. Then see what happens.",
     do: { slide: "Slide when you have your coffee" } },
-  { ch: 1, cow: "Sit down with that coffee, Mashal. Somebody has something to say to you.", videos: [],
+  { ch: 1, cow: "Sit down with that coffee, Mashal. Somebody has something to say to you.", videos: [{ src: "media/video-1.mp4", poster: "media/video-1.jpg" }],
     do: { slide: "Slide when you've watched" } },
   { ch: 1, cow: "Quick check. What did they hand you with your coffee?",
     do: { pick: "They gave me", options: ["A croissant", "A camera", "A parking ticket", "A cow"], correct: 1 } },
@@ -294,7 +294,7 @@ const STEPS = [
     do: { slide: "Slide when you've found it" } },
   { ch: 2, cow: "Open it. What is it?",
     do: { pick: "I found", options: ["Option A", "The real gift (to be set)", "Option C", "Option D"], correct: 1 } },
-  { ch: 2, cow: "Correct! You've earned a message.", videos: [],
+  { ch: 2, cow: "Correct! You've earned a message.", videos: [{ src: "media/video-2.mp4", poster: "media/video-2.jpg" }],
     do: { slide: "Slide when you've watched" } },
 
   /* Part 4: second gift, collected from a shop */
@@ -306,13 +306,13 @@ const STEPS = [
     do: { slide: "Slide when you've collected it" } },
   { ch: 3, cow: "And what did they give you?",
     do: { pick: "I collected", options: ["Option A", "Option B", "The real gift (to be set)", "Option D"], correct: 2 } },
-  { ch: 3, cow: "Right again. Message time.", videos: [],
+  { ch: 3, cow: "Right again. Message time.", videos: [{ src: "media/video-3.mp4", poster: "media/video-3.jpg" }],
     do: { slide: "Slide when you've watched" } },
 
   /* Part 5: pottery class (revealed only once she is there) */
   { ch: 4, cow: "Seatbelt on. Three new words. You'll need to find parking first.", w3w: "brass.button.daring",
     do: { slide: "Slide when you've arrived" } },
-  { ch: 4, cow: "Surprise! You're on the potter's wheel today. Your hands are about to get dirty.", photo: "media/pottery.jpg", photoCap: "Tap to look", videos: [],
+  { ch: 4, cow: "Surprise! You're on the potter's wheel today. Your hands are about to get dirty.", photo: "media/pottery.jpg", photoCap: "Tap to look", videos: [{ src: "media/video-4.mp4", poster: "media/video-4.jpg" }],
     do: { slide: "Slide when the class is finished" } },
 
   /* Part 6: restaurant (what kind is revealed only after she proves she is there) */
@@ -320,13 +320,13 @@ const STEPS = [
     do: { slide: "Slide when you've arrived" } },
   { ch: 5, cow: "Prove you're there.",
     do: { ask: "Question about the restaurant, to be written", answers: [], hint: "Hint to be written." } },
-  { ch: 5, cow: "I know Malaysia is far away, but let's go there now. Eat well, Mashal.", videos: [],
+  { ch: 5, cow: "I know Malaysia is far away, but let's go there now. Eat well, Mashal.", videos: [{ src: "media/video-5.mp4", poster: "media/video-5.jpg" }],
     do: { slide: "Slide when you've finished eating" } },
 
   /* Part 7: cinema (revealed only once she is there). The ticket picture is shown without its QR code on purpose. */
   { ch: 6, cow: "Full? Good. Three new words. You'll need to find parking first.", w3w: "ruins.candy.fallen",
     do: { slide: "Slide when you've arrived" } },
-  { ch: 6, cow: "Surprise! It's film night. Here's your ticket. Phone on silent, even for me.", photo: "media/cinema-ticket.png", photoCap: "Your ticket", videos: [],
+  { ch: 6, cow: "Surprise! It's film night. Here's your ticket. Phone on silent, even for me.", photo: "media/cinema-ticket.png", photoCap: "Your ticket",
     do: { slide: "Slide when the film is over" } },
 
   /* Part 8: the cake in the boot */
@@ -336,7 +336,7 @@ const STEPS = [
     do: { ask: "Question about this place, to be written", answers: [], hint: "Hint to be written." } },
   { ch: 7, cow: "Something is hidden here. This is where to look.", photo: null, photoLabel: "Photo of the hiding place (the car boot) goes here",
     do: { slide: "Slide when you've opened it" } },
-  { ch: 7, end: true, cow: "Happy birthday, Mashal. Now cut the cake, and save me a slice.", videos: [] }
+  { ch: 7, end: true, cow: "Happy birthday, Mashal. Now cut the cake, and save me a slice." }
 ];
 /* ===================================================== */
 
