@@ -74,7 +74,7 @@ p { margin: 0; }
 .eyebrow { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .words { background: var(--film); color: var(--film-ink); gap: 4px; }
 .words .eyebrow { color: var(--film-ink); opacity: .78; }
-.words .w3w { font: 500 clamp(19px, 6vw, 24px)/1.25 var(--mono); overflow-wrap: anywhere; }
+.words .w3w { font: 500 clamp(19px, 6vw, 24px)/1.25 var(--mono); overflow-wrap: anywhere; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .words .w3w b { color: #A52A1A; font-weight: 500; }
 .words a.btn { margin-top: 8px; }
 .code { font: 500 clamp(28px, 9vw, 38px)/1.1 var(--mono); letter-spacing: .06em; overflow-wrap: anywhere; }
@@ -577,8 +577,9 @@ function render() {
   sky.classList.toggle("top", !!(s.do && s.do.ask));
   if (!last) return;
   const add = (html) => { const d = document.createElement("div"); d.innerHTML = html; sky.append(d.firstElementChild); };
+  /* the button only opens the app, at her own position: she types the words herself (Shuja, 28 Dec), so never put them in the link */
   if ("w3w" in s) add(s.w3w
-    ? `<div class="card words"><div class="eyebrow">Go to</div><div class="w3w"><b>///</b>${esc(s.w3w)}</div><a class="btn primary" href="https://what3words.com/${encodeURI(s.w3w)}" target="_blank" rel="noopener">Open in what3words</a></div>`
+    ? `<div class="card words"><div class="eyebrow">Go to</div><div class="w3w"><b>///</b>${esc(s.w3w)}</div><a class="btn primary" href="w3w://show?currentlocation">Open what3words</a></div>`
     : `<div class="card words"><div class="eyebrow">Go to</div><div class="w3w"><b>///</b>three.words.here</div><div class="eyebrow">${esc(s.place)}</div></div>`);
   if (s.link) add(`<a class="btn primary" href="${esc(s.link.href)}" target="_blank" rel="noopener">${esc(s.link.text)}</a>`);
   if (s.code) add(`<div class="card"><div class="eyebrow">Show this at the counter</div><div class="code">${esc(s.code)}</div></div>`);
