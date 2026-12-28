@@ -435,7 +435,13 @@ function openViewer(kind, src) {
     back(); }, 900));
   const playing = v.play(); if (playing && playing.catch) playing.catch(() => {});
 }
-function closeViewer() { const v = $("viewer").querySelector("video"); if (v) v.pause(); $("viewerBox").innerHTML = ""; $("viewer").hidden = true; }
+function closeViewer() {
+  const v = $("viewer").querySelector("video");
+  $("viewer").hidden = true;
+  if (v) { v.pause(); v.removeAttribute("src"); v.load(); }   // really stop the download: one left running in the background keeps the same video from starting again
+  $("viewerBox").innerHTML = "";
+}
+addEventListener("pagehide", () => { if (!$("viewer").hidden) closeViewer(); });   // the same when she leaves the page with a video open
 $("shut").onclick = closeViewer;
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("viewer").hidden) closeViewer(); });
 function tiles(s) {
