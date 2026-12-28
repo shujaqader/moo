@@ -293,19 +293,19 @@ const STEPS = [
   { ch: 2, cow: "Something is hidden right here. This is where to look.", photo: null, photoLabel: "Photo of the hiding spot goes here",
     do: { slide: "Slide when you've found it" } },
   { ch: 2, cow: "Open it. What is it?",
-    do: { pick: "I found", options: ["Option A", "The real gift (to be set)", "Option C", "Option D"], correct: 1 } },
+    do: { pick: "I found", options: ["A parachute", "A smaller cow", "Somebody's lunch", "A pair of trousers"], correct: 3 } },
   { ch: 2, cow: "Correct! You've earned a message.", videos: [{ src: "media/video-2.mp4?v=3797ad1d", poster: "media/video-2.jpg" }],
     do: { slide: "Slide when you've watched" } },
 
-  /* Part 4: second gift, collected from a shop */
-  { ch: 3, cow: "Back in the car. Three new words.", w3w: null, place: "Location B (the shop), to be decided",
+  /* Part 4: second gift, hidden too (Shuja, 28 Dec). For a shop counter instead: code: "ORDER 0000" in place of photo/photoLabel */
+  { ch: 3, cow: "Back in the car. Three new words.", w3w: null, place: "Location B, to be decided",
     do: { slide: "Slide when you've arrived" } },
   { ch: 3, cow: "Prove you're there.",
     do: { ask: "Question about this place, to be written", answers: [], hint: "Hint to be written." } },
-  { ch: 3, cow: "Go inside. Give them this order number and collect what's waiting for you.", code: "ORDER 0000",
-    do: { slide: "Slide when you've collected it" } },
-  { ch: 3, cow: "And what did they give you?",
-    do: { pick: "I collected", options: ["Option A", "Option B", "The real gift (to be set)", "Option D"], correct: 2 } },
+  { ch: 3, cow: "Something is waiting for you here too. This is where to look.", photo: null, photoLabel: "Photo of the hiding spot goes here",
+    do: { slide: "Slide when you've found it" } },
+  { ch: 3, cow: "Go on, open it. What did you get?",
+    do: { pick: "I got", options: ["A traffic cone", "Matching shoes", "A puzzle", "Yet another cow"], correct: 2 } },
   { ch: 3, cow: "Right again. Message time.", videos: [{ src: "media/video-3.mp4?v=c2cb322e", poster: "media/video-3.jpg" }],
     do: { slide: "Slide when you've watched" } },
 
