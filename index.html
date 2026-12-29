@@ -274,8 +274,8 @@ const STEPS = [
     cow: ["And I've got someone to accompany you on this journey...", "It's you, just smaller.", "She wants to live her childhood. Take her with you."],
     do: { slide: "Slide to take her with you" } },
 
-  /* Part 2: Doppio, the camera */
-  { ch: 1, cow: "Your mission, you two: go to Doppio and order a coffee. Any coffee. Then see what happens.",
+  /* Part 2: Creperie Cila, the camera */
+  { ch: 1, cow: "Your mission, you two: go to Creperie Cila on Northfields Avenue and order a coffee. Any coffee. Then see what happens.",
     do: { slide: "Slide when you have your coffee" } },
   { ch: 1, cow: "Sit down with that coffee, Mashal. Somebody has something to say to you.", videos: [{ src: "media/video-1.mp4?v=dc182804", poster: "media/video-1.jpg" }],
     do: { slide: "Slide when you've watched" } },
@@ -286,26 +286,26 @@ const STEPS = [
   { ch: 2, cow: "Keep that camera busy today. Now you need a map: download what3words. It gives every 3 metre square on Earth its own three words.",
     link: { text: "Get what3words on the App Store", href: "https://apps.apple.com/app/what3words/id657878530" },
     do: { slide: "Slide when you have the app" } },
-  { ch: 2, cow: "Here are three words. Type them into the app and go.", w3w: null, place: "Location A, to be decided",
+  { ch: 2, cow: "Here are three words. Type them into the app and go.", w3w: "chins.thanks.prices",
     do: { slide: "Slide when you've arrived" } },
-  { ch: 2, cow: "Are you really there? Prove it.",
-    do: { ask: "Question about this place (a sign, a number), to be written", answers: [], hint: "Hint to be written." } },
-  { ch: 2, cow: "Something is hidden right here. This is where to look.", photo: null, photoLabel: "Photo of the hiding spot goes here",
+  { ch: 2, cow: "Are you really there? Prove it. What is the name of the school?",
+    do: { pick: "The school is", options: ["Oakwood Primary School", "Hogwarts Primary School", "Lionel Primary School", "St Cuthbert's Primary School"], correct: 2 } },
+  { ch: 2, cow: "Something is hidden right here. This is where to look.", photo: "media/spot-1.jpg", photoPos: "50% 75%",
     do: { slide: "Slide when you've found it" } },
   { ch: 2, cow: "Open it. What is it?",
-    do: { pick: "I found", options: ["A parachute", "A smaller cow", "Somebody's lunch", "A pair of trousers"], correct: 3 } },
+    do: { pick: "I found", options: ["A parachute", "A smaller cow", "Somebody's lunch", "A puzzle"], correct: 3 } },
   { ch: 2, cow: "Correct! You've earned a message.", videos: [{ src: "media/video-2.mp4?v=3797ad1d", poster: "media/video-2.jpg" }],
     do: { slide: "Slide when you've watched" } },
 
-  /* Part 4: second gift, hidden too (Shuja, 28 Dec). For a shop counter instead: code: "ORDER 0000" in place of photo/photoLabel */
-  { ch: 3, cow: "Back in the car. Three new words.", w3w: null, place: "Location B, to be decided",
+  /* Part 4: second gift, hidden too */
+  { ch: 3, cow: "Back in the car. Three new words.", w3w: "follow.librarian.rooms",
     do: { slide: "Slide when you've arrived" } },
-  { ch: 3, cow: "Prove you're there.",
-    do: { ask: "Question about this place, to be written", answers: [], hint: "Hint to be written." } },
-  { ch: 3, cow: "Something is waiting for you here too. This is where to look.", photo: null, photoLabel: "Photo of the hiding spot goes here",
+  { ch: 3, cow: "Prove you're there. There's a cycle sign. What does it say?",
+    do: { pick: "The sign says", options: ["Cyclist Dismount", "Ring Your Bell", "Cycle Lane Ends", "Cyclists Give Way"], correct: 0 } },
+  { ch: 3, cow: "Something is waiting for you here too. This is where to look.", photo: "media/spot-2.jpg", photoPos: "50% 70%",
     do: { slide: "Slide when you've found it" } },
   { ch: 3, cow: "Go on, open it. What did you get?",
-    do: { pick: "I got", options: ["A traffic cone", "Matching shoes", "A puzzle", "Yet another cow"], correct: 2 } },
+    do: { pick: "I got", options: ["A traffic cone", "Matching shoes", "A pair of trousers", "Yet another cow"], correct: 2 } },
   { ch: 3, cow: "Right again. Message time.", videos: [{ src: "media/video-3.mp4?v=c2cb322e", poster: "media/video-3.jpg" }],
     do: { slide: "Slide when you've watched" } },
 
@@ -315,11 +315,9 @@ const STEPS = [
   { ch: 4, cow: "Surprise! You're on the potter's wheel today. Your hands are about to get dirty.", photo: "media/pottery.jpg", photoCap: "Tap to look", videos: [{ src: "media/video-4.mp4?v=99144508", poster: "media/video-4.jpg" }],
     do: { slide: "Slide when the class is finished" } },
 
-  /* Part 6: restaurant (what kind is revealed only after she proves she is there) */
+  /* Part 6: restaurant (what kind is revealed only once she is there; no question, Shuja sent none) */
   { ch: 5, cow: "Clean hands? Hungry? Good. Three new words. You'll need to find parking first.", w3w: "copies.small.awards",
     do: { slide: "Slide when you've arrived" } },
-  { ch: 5, cow: "Prove you're there.",
-    do: { ask: "Question about the restaurant, to be written", answers: [], hint: "Hint to be written." } },
   { ch: 5, cow: "I know Malaysia is far away, but let's go there now. Eat well, Mashal.", videos: [{ src: "media/video-5.mp4?v=c1557ef0", poster: "media/video-5.jpg" }],
     do: { slide: "Slide when you've finished eating" } },
 
@@ -333,15 +331,15 @@ const STEPS = [
   { ch: 7, cow: "Back in the car. Three new words.", w3w: "saving.reward.shady",
     do: { slide: "Slide when you've arrived" } },
   { ch: 7, cow: "Prove you're there.",
-    do: { ask: "Question about this place, to be written", answers: [], hint: "Hint to be written." } },
-  { ch: 7, cow: "Something is hidden here. This is where to look.", photo: null, photoLabel: "Photo of the hiding place (the car boot) goes here",
+    do: { ask: "How many benches are there?", answers: ["8", "eight", "8 benches", "eight benches"], hint: "Count every single one. Shuja can help." } },
+  { ch: 7, cow: "Something is hidden here. This is where to look.", photo: "media/spot-3.jpg", photoPos: "50% 70%",
     do: { slide: "Slide when you've opened it" } },
   { ch: 7, end: true, cow: "Happy birthday, Mashal. Now cut the cake, and save me a slice." }
 ];
 /* ===================================================== */
 
 if (window.name === "phone") document.documentElement.classList.add("in-phone");   // running inside preview.html
-const KEY = "baba-hunt-v6";   // bump whenever screens are added, removed or reordered, so no phone resumes on the wrong screen
+const KEY = "baba-hunt-v7";   // bump whenever screens are added, removed or reordered, so no phone resumes on the wrong screen
 let i = 0, line = 0, typing = null, spoken = { text: "", more: false }, organiser = DRAFT, taps = [], splashOn = false, splashDone = false;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Number.isInteger(s.i) && s.i >= 0 && s.i < STEPS.length) i = s.i; } catch (e) {}
 if (DRAFT) { const m = /^#step-(\d+)$/.exec(location.hash); if (m && +m[1] >= 1 && +m[1] <= STEPS.length) i = +m[1] - 1; }
@@ -446,7 +444,7 @@ $("shut").onclick = closeViewer;
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("viewer").hidden) closeViewer(); });
 function tiles(s) {
   const items = [];
-  if ("photo" in s) items.push(s.photo ? { kind: "photo", src: s.photo, cap: s.photoCap || "Tap to look" } : { kind: "none", cap: s.photoLabel || "Photo to come" });
+  if ("photo" in s) items.push(s.photo ? { kind: "photo", pos: s.photoPos, src: s.photo, cap: s.photoCap || "Tap to look" } : { kind: "none", cap: s.photoLabel || "Photo to come" });
   if (s.videos) {
     if (!s.videos.length) items.push(DRAFT ? { kind: "video", src: TEST_CLIP.src, poster: TEST_CLIP.poster, cap: "Test clip" } : { kind: "none", video: true, cap: "Video to come" });
     s.videos.forEach((v, n) => { const o = typeof v === "string" ? { src: v } : v; items.push({ kind: "video", src: o.src, poster: o.poster, cap: o.from ? "From " + o.from : s.videos.length > 1 ? "Message " + "ABCDEF"[n] : "Play message" }); });
@@ -456,7 +454,7 @@ function tiles(s) {
   for (const it of items) {
     const t = document.createElement(it.kind === "none" ? "div" : "button");
     t.className = "tile" + (it.kind === "none" ? " empty" : ""); if (it.kind !== "none") t.type = "button";
-    const pic = it.kind === "photo" ? `<img src="${esc(it.src)}" alt="">` : it.poster ? `<img src="${esc(it.poster)}" alt="">` : "";
+    const pic = it.kind === "photo" ? `<img src="${esc(it.src)}" alt=""${it.pos ? ` style="object-position:${it.pos}"` : ""}>` : it.poster ? `<img src="${esc(it.poster)}" alt="">` : "";
     t.innerHTML = `<span class="thumb">${pic}${it.kind === "video" || it.video ? `<span class="play"></span>` : ""}</span><span class="cap">${esc(it.cap)}</span>`;
     if (it.kind !== "none") t.onclick = () => openViewer(it.kind, it.src);
     box.append(t);
