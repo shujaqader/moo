@@ -315,9 +315,11 @@ const STEPS = [
   { ch: 4, cow: "Surprise! You're on the potter's wheel today. Your hands are about to get dirty.", photo: "media/pottery.jpg", photoCap: "Tap to look", videos: [{ src: "media/video-4.mp4?v=99144508", poster: "media/video-4.jpg" }],
     do: { slide: "Slide when the class is finished" } },
 
-  /* Part 6: restaurant (what kind is revealed only once she is there; no question, Shuja sent none) */
+  /* Part 6: restaurant (what kind is revealed only after she proves she is there) */
   { ch: 5, cow: "Clean hands? Hungry? Good. Three new words. You'll need to find parking first.", w3w: "copies.small.awards",
     do: { slide: "Slide when you've arrived" } },
+  { ch: 5, cow: "Prove you're there. What colour is the Gepuk & Monga?",
+    do: { pick: "It is", options: ["Purple", "Green", "Yellow", "Pink"], correct: 2 } },
   { ch: 5, cow: "I know Malaysia is far away, but let's go there now. Eat well, Mashal.", videos: [{ src: "media/video-5.mp4?v=c1557ef0", poster: "media/video-5.jpg" }],
     do: { slide: "Slide when you've finished eating" } },
 
@@ -339,7 +341,7 @@ const STEPS = [
 /* ===================================================== */
 
 if (window.name === "phone") document.documentElement.classList.add("in-phone");   // running inside preview.html
-const KEY = "baba-hunt-v7";   // bump whenever screens are added, removed or reordered, so no phone resumes on the wrong screen
+const KEY = "baba-hunt-v8";   // bump whenever screens are added, removed or reordered, so no phone resumes on the wrong screen
 let i = 0, line = 0, typing = null, spoken = { text: "", more: false }, organiser = DRAFT, taps = [], splashOn = false, splashDone = false;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Number.isInteger(s.i) && s.i >= 0 && s.i < STEPS.length) i = s.i; } catch (e) {}
 if (DRAFT) { const m = /^#step-(\d+)$/.exec(location.hash); if (m && +m[1] >= 1 && +m[1] <= STEPS.length) i = +m[1] - 1; }
