@@ -266,9 +266,9 @@ const STEPS = [
   { ch: 0, intro: true, splash: "Touch me",   /* before anything else: only the cow, with this prompt */
     cow: ["Moo! Happy birthday, Mashal!", "I'm in charge today. I give the orders, you follow them.", "Get ready: shoes, coat, phone charged.", "Then go outside. Shuja is waiting for you."],
     do: { slide: "Slide when you're outside with Shuja" } },
-  { ch: 0, cow: "Prove you're really with Shuja. Ask him for a clue to the password.",
+  { ch: 0, cow: "Prove you're really with Shuja. What is his date of birth?",
     /* The answer is a date, kept as a code so it can't be read here. Any way of writing the date works. */
-    do: { ask: "Password", date: true, hashes: [], hint: "Only Shuja can tell you. Ask him nicely." } },
+    do: { ask: "Shuja's date of birth", date: true, hashes: [], hint: "Day, month, year. Ask him nicely." } },
   /* Shuja introduces her companion. The little girl is not on stage before this; she appears on the second line. */
   { ch: 0, who: "shuja", girl: 1,
     cow: ["And I've got someone to accompany you on this journey...", "It's you, just smaller.", "She wants to live her childhood. Take her with you."],
